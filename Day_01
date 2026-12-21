@@ -1,0 +1,503 @@
+EVOLUTIONARY ALGORITHMS AND NUMERICAL OPTIMIZATION
+DAY 1 — INTRODUCTION TO OPTIMIZATION
+============================================================
+
+Course level: Beginner to Advanced
+Study plan: 15 days
+Purpose: Keep these notes for revision and future study.
+
+------------------------------------------------------------
+1. WHAT IS OPTIMIZATION?
+------------------------------------------------------------
+
+Optimization means finding the best possible solution to a problem while
+following the given conditions or limitations.
+
+In simple words:
+Optimization = Finding the best result using the available resources.
+
+Examples:
+1. A delivery company wants to find the shortest route to deliver parcels.
+2. A factory wants to produce goods at the lowest cost.
+3. A business wants to maximize its profit.
+4. An investor wants to choose an investment plan with a good return while
+   managing risk.
+
+Two common goals are:
+
+MAXIMIZATION:
+Find the largest possible value.
+Example: Maximize profit, production, or revenue.
+
+MINIMIZATION:
+Find the smallest possible value.
+Example: Minimize cost, distance, time, or error.
+
+------------------------------------------------------------
+2. IMPORTANT TERMS IN OPTIMIZATION
+------------------------------------------------------------
+
+A. Decision Variables
+These are the unknown values that we can choose or control.
+
+Example:
+A factory produces laptops and mobile phones.
+Let:
+x = number of laptops produced
+y = number of mobile phones produced
+
+Here, x and y are decision variables.
+
+B. Objective Function
+The objective function describes what we want to maximize or minimize.
+
+Example:
+If the profit from one laptop is Rs. 500 and the profit from one mobile
+phone is Rs. 1,000, then:
+
+Z = 500x + 1000y
+
+If our goal is to earn the highest profit, we write:
+
+MAXIMIZE Z = 500x + 1000y
+
+C. Constraints
+Constraints are the limitations or conditions that a solution must follow.
+
+Example:
+If the factory can produce a maximum of 10 products in total:
+
+x + y <= 10
+
+Other possible constraints:
+x >= 0
+y >= 0
+
+The number of products cannot be negative.
+
+D. Feasible Solution
+A feasible solution is any solution that satisfies all the constraints.
+
+Example:
+x = 4 and y = 6 satisfies x + y <= 10 because 4 + 6 = 10.
+
+E. Optimal Solution
+An optimal solution is the best feasible solution according to the objective
+function.
+
+For a maximization problem, it gives the highest objective value.
+For a minimization problem, it gives the lowest objective value.
+
+------------------------------------------------------------
+3. WORKED EXAMPLE — MAXIMIZING PROFIT
+------------------------------------------------------------
+
+QUESTION:
+
+A factory produces laptops and mobile phones.
+
+Profit per laptop = Rs. 500
+Profit per mobile phone = Rs. 1,000
+Maximum total production = 10 products
+
+Find the maximum profit.
+
+STEP 1: Define decision variables.
+
+x = number of laptops
+y = number of mobile phones
+
+STEP 2: Write the objective function.
+
+MAXIMIZE Z = 500x + 1000y
+
+STEP 3: Write the constraint.
+
+x + y <= 10
+
+Also:
+x >= 0
+y >= 0
+
+STEP 4: Compare the profit.
+
+Laptop profit = Rs. 500
+Mobile phone profit = Rs. 1,000
+
+A mobile phone gives more profit than a laptop.
+
+STEP 5: Choose the best feasible production plan.
+
+x = 0 laptops
+y = 10 mobile phones
+
+Check the constraint:
+
+x + y = 0 + 10 = 10
+
+The constraint is satisfied.
+
+STEP 6: Calculate the profit.
+
+Z = 500(0) + 1000(10)
+Z = 0 + 10,000
+Z = Rs. 10,000
+
+ANSWER:
+Maximum profit = Rs. 10,000.
+
+Note:
+This answer assumes there are no additional restrictions, such as minimum
+laptop production or different production capacities.
+
+------------------------------------------------------------
+4. UNDERSTANDING OPTIMIZATION MATHEMATICALLY
+------------------------------------------------------------
+
+A general optimization problem can be written as:
+
+Maximize or Minimize:
+    f(x)
+
+Subject to:
+    g(x) <= 0
+    h(x) = 0
+
+Here:
+- x represents one or more decision variables.
+- f(x) is the objective function.
+- g(x) and h(x) represent constraints.
+
+Example:
+
+Maximize:
+    f(x) = 10x
+
+Subject to:
+    x <= 5
+    x >= 0
+
+The largest allowed value of x is 5.
+
+Therefore:
+    x = 5
+    f(5) = 10 x 5 = 50
+
+Optimal value = 50.
+
+------------------------------------------------------------
+5. WHAT ARE EVOLUTIONARY ALGORITHMS?
+------------------------------------------------------------
+
+Evolutionary Algorithms (EAs) are optimization methods inspired by the
+process of natural evolution.
+
+They imitate some ideas from nature, such as:
+- Natural selection
+- Survival of better solutions
+- Reproduction or combining solutions
+- Random changes (mutation)
+- Improvement over generations
+
+Instead of checking only one solution, an evolutionary algorithm usually
+works with a group of possible solutions. This group is called a population.
+
+Simple example:
+
+Suppose we want to find the best design for a product.
+
+1. Generate several possible designs.
+2. Evaluate each design using a fitness function.
+3. Select better designs.
+4. Combine or modify selected designs.
+5. Create a new population.
+6. Repeat the process for multiple generations.
+7. Return the best solution found.
+
+------------------------------------------------------------
+6. BASIC STEPS OF AN EVOLUTIONARY ALGORITHM
+------------------------------------------------------------
+
+STEP 1 — INITIALIZATION
+Create an initial population of possible solutions.
+
+STEP 2 — FITNESS EVALUATION
+Measure how good each solution is.
+The measurement is called fitness.
+
+STEP 3 — SELECTION
+Select better solutions to become parents or to influence the next
+generation.
+
+STEP 4 — RECOMBINATION / CROSSOVER
+Combine information from two or more parent solutions to create new
+solutions. This is commonly used in Genetic Algorithms.
+
+STEP 5 — MUTATION
+Make small random changes to some solutions. Mutation helps introduce
+variation and explore new possibilities.
+
+STEP 6 — REPLACEMENT
+Form the next generation using selected parents and/or new solutions.
+
+STEP 7 — TERMINATION
+Stop when a stopping condition is reached, such as:
+- A maximum number of generations
+- A satisfactory fitness value
+- No meaningful improvement for several generations
+
+The best solution found is then reported.
+
+------------------------------------------------------------
+7. COMMON TYPES OF EVOLUTIONARY AND POPULATION-BASED METHODS
+------------------------------------------------------------
+
+A. GENETIC ALGORITHM (GA)
+
+Inspired by natural selection and genetics.
+
+Main ideas:
+- Population
+- Fitness
+- Selection
+- Crossover
+- Mutation
+
+Example use:
+Finding a good timetable or selecting features for a machine-learning model.
+
+B. PARTICLE SWARM OPTIMIZATION (PSO)
+
+Inspired by the movement of groups such as birds or fish.
+
+Each candidate solution is called a particle.
+Particles move through the search space by using information about:
+- Their own best-known position
+- The best-known position found by the swarm
+
+Example use:
+Tuning parameters of a mathematical or machine-learning model.
+
+C. DIFFERENTIAL EVOLUTION (DE)
+
+A population-based method commonly used for numerical optimization.
+It creates candidate solutions by using scaled differences between
+population members, followed by crossover and selection.
+
+Example use:
+Optimizing numerical parameters in engineering problems.
+
+------------------------------------------------------------
+8. EVOLUTIONARY ALGORITHMS VS. DERIVATIVE-BASED OPTIMIZATION
+------------------------------------------------------------
+
+Derivative-based methods:
+- Use derivative or gradient information.
+- Can be efficient for suitable smooth problems.
+- May require differentiability or other mathematical conditions.
+- Can have difficulty with some irregular or complex search spaces.
+
+Evolutionary algorithms:
+- Usually use a population of candidate solutions.
+- Do not generally require derivatives.
+- Can work with complicated, discontinuous, or non-smooth objectives.
+- Often require many function evaluations.
+- Do not guarantee that the global optimum will always be found.
+
+Important:
+Evolutionary algorithms are useful tools, but they are not automatically
+better than traditional numerical optimization methods. The best method
+depends on the problem.
+
+------------------------------------------------------------
+9. BEGINNER PYTHON EXAMPLE — FIND THE BEST VALUE
+------------------------------------------------------------
+
+Problem:
+Find the value of x between 0 and 10 that gives the largest value of:
+
+    f(x) = x * x
+
+This is a simple search example. It is not a full evolutionary algorithm.
+
+    best_x = 0
+    best_value = best_x * best_x
+
+    for x in range(11):
+        value = x * x
+
+        if value > best_value:
+            best_value = value
+            best_x = x
+
+    print("Best x:", best_x)
+    print("Maximum value:", best_value)
+
+Expected output:
+
+    Best x: 10
+    Maximum value: 100
+
+Explanation:
+1. best_x stores the best value of x found so far.
+2. best_value stores the largest objective-function value found so far.
+3. The loop checks every integer from 0 to 10.
+4. The if condition updates the best solution when a better value is found.
+5. At the end, x = 10 gives the maximum value, 100.
+
+------------------------------------------------------------
+10. DAY 1 REVISION
+------------------------------------------------------------
+
+1. Optimization means finding the best possible solution under given
+   conditions or limitations.
+
+2. Maximization means finding the highest value.
+
+3. Minimization means finding the lowest value.
+
+4. Decision variables are the values we can control.
+
+5. The objective function tells us what we want to maximize or minimize.
+
+6. Constraints are the limitations that solutions must satisfy.
+
+7. A feasible solution satisfies all constraints.
+
+8. An optimal solution is the best feasible solution.
+
+9. Evolutionary algorithms are inspired by natural evolution.
+
+10. A population is a group of candidate solutions.
+
+11. Fitness measures the quality of a candidate solution.
+
+12. Mutation introduces random changes.
+
+13. Crossover combines information from parent solutions in a Genetic
+    Algorithm.
+
+14. GA, PSO, and DE are commonly used population-based optimization methods.
+
+------------------------------------------------------------
+11. PRACTICE QUESTIONS
+------------------------------------------------------------
+
+Q1. What is optimization? Explain in your own words.
+
+Q2. What is the difference between maximization and minimization?
+
+Q3. A company earns Rs. 200 profit per product and produces 20 products.
+    Calculate its total profit.
+
+Q4. What is the difference between an objective function and a constraint?
+
+Q5. What is a feasible solution?
+
+Q6. What is an optimal solution?
+
+Q7. What is a population in an evolutionary algorithm?
+
+Q8. What is the purpose of mutation?
+
+Q9. Name three evolutionary or population-based optimization methods.
+
+Q10. Why might an evolutionary algorithm be useful when derivatives are
+     unavailable or difficult to calculate?
+
+------------------------------------------------------------
+12. SHORT QUIZ — DAY 1
+------------------------------------------------------------
+
+Q1. Optimization is the process of:
+
+A. Making a problem more complicated
+B. Finding the best possible solution
+C. Removing all variables
+D. Increasing cost in every situation
+
+Q2. Which of the following is an objective function?
+
+A. x + y <= 10
+B. x >= 0
+C. Z = 500x + 1000y
+D. y <= 5
+
+Q3. A company earns Rs. 200 per product and produces 20 products.
+    Calculate its total profit.
+
+A. Rs. 200
+B. Rs. 2,000
+C. Rs. 4,000
+D. Rs. 20,000
+
+Q4. An optimal solution is:
+
+A. Any random solution
+B. The best feasible solution
+C. A solution that ignores constraints
+D. Always the largest possible decision variable
+
+Q5. Evolutionary algorithms are inspired by:
+
+A. Database management
+B. Natural selection and evolution
+C. File compression
+D. Operating systems
+
+ANSWER KEY:
+
+Q1 — B
+Q2 — C
+Q3 — C (Rs. 200 x 20 = Rs. 4,000)
+Q4 — B
+Q5 — B
+
+------------------------------------------------------------
+13. DAY 1 HOMEWORK
+------------------------------------------------------------
+
+1. Explain optimization using one real-life example.
+2. Write one example each of maximization and minimization.
+3. Explain the difference between an objective function and a constraint.
+4. Solve this calculation:
+   A business earns Rs. 200 per product and sells 20 products.
+   What is its total profit?
+5. Explain the basic steps of an evolutionary algorithm.
+
+------------------------------------------------------------
+14. IMPORTANT FORMULAS
+------------------------------------------------------------
+
+Total Profit:
+    Total Profit = Profit per Product x Number of Products
+
+Example:
+    Total Profit = 200 x 20 = Rs. 4,000
+
+General Optimization:
+    Maximize or Minimize f(x)
+
+Subject to:
+    Constraints
+
+Factory Example:
+    Maximize Z = 500x + 1000y
+    Subject to x + y <= 10
+               x >= 0
+               y >= 0
+
+------------------------------------------------------------
+END OF DAY 1
+------------------------------------------------------------
+
+Next lesson:
+DAY 2 — Mathematical Foundations of Optimization
+
+Suggested GitHub filename:
+Day_01_Introduction_to_Optimization.txt
+
+Study tip:
+Read the notes once, solve the practice questions without looking at the
+answers, and then attempt the short quiz. Keep your own solutions in a
+separate file so you can track your progress throughout the 15-day course.
