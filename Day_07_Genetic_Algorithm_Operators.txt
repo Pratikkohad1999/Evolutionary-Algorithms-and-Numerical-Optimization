@@ -1,0 +1,364 @@
+DAY 7: GENETIC ALGORITHM OPERATORS — SELECTION, CROSSOVER & MUTATION
+Course: 15-Day Evolutionary Algorithms and Numerical Optimization
+Progress: 7/15 days completed (46.7%)
+
+LEARNING OBJECTIVES
+1. Explain selection, crossover and mutation.
+2. Understand roulette-wheel and tournament selection.
+3. Perform one-point crossover.
+4. Understand bit-flip mutation.
+5. Write beginner-friendly Python code for the operators.
+
+1. QUICK RECAP
+A Genetic Algorithm is an optimization method inspired by natural evolution. It works with a population of possible solutions. Each solution is called a chromosome, and each chromosome contains genes.
+
+Basic Genetic Algorithm cycle:
+1. Create an initial population.
+2. Evaluate chromosome fitness.
+3. Select parents.
+4. Apply crossover to create offspring.
+5. Apply mutation.
+6. Evaluate the new population and repeat.
+
+Today we focus on selection, crossover and mutation.
+
+2. THE THREE MAIN OPERATORS
+- Selection: chooses parent chromosomes.
+- Crossover: combines parts of two parents.
+- Mutation: randomly changes one or more genes.
+
+3. SELECTION
+Selection chooses chromosomes from the population to become parents. Chromosomes with higher fitness generally have a better chance of selection.
+
+A. ROULETTE-WHEEL SELECTION
+The probability of selecting a chromosome is proportional to its fitness.
+
+Formula:
+P_i = Fitness_i / Total Fitness
+
+Example:
+Chromosome A fitness = 2
+Chromosome B fitness = 4
+Chromosome C fitness = 6
+Chromosome D fitness = 8
+Total fitness = 20
+
+Probabilities:
+A = 2/20 = 0.10 = 10%
+B = 4/20 = 0.20 = 20%
+C = 6/20 = 0.30 = 30%
+D = 8/20 = 0.40 = 40%
+
+D has the highest chance, but the other chromosomes can also be selected.
+
+Important: Roulette-wheel selection requires non-negative, meaningful selection weights. For minimization, convert objective values into suitable fitness values first.
+
+B. TOURNAMENT SELECTION
+Steps:
+1. Randomly choose a small group of chromosomes.
+2. Compare their fitness values.
+3. Select the chromosome with the highest fitness.
+4. Repeat until enough parents are selected.
+
+Example:
+A has fitness 5, B has fitness 9, C has fitness 7.
+If higher fitness is better, B wins.
+
+Tournament size is the number of chromosomes competing in one tournament. A larger tournament usually increases selection pressure.
+
+4. CROSSOVER
+Crossover combines information from two parent chromosomes to create offspring.
+
+A. ONE-POINT CROSSOVER
+Choose one point and exchange the sections after that point.
+
+Parent 1: 110 | 010
+Parent 2: 001 | 111
+
+Child 1: 110 + 111 = 110111
+Child 2: 001 + 010 = 001010
+
+B. TWO-POINT CROSSOVER
+Choose two points and exchange the section between them.
+
+Parent 1: 11 | 001 | 0
+Parent 2: 00 | 110 | 1
+
+Child 1: 11 | 110 | 0
+Child 2: 00 | 001 | 1
+
+Crossover combines useful parts of parent solutions and creates new candidate solutions.
+
+5. MUTATION
+Mutation makes a small random change to one or more genes.
+
+For binary chromosomes, bit-flip mutation changes:
+0 to 1
+1 to 0
+
+Example:
+Original: 1 0 1 1 0 0
+If the fourth bit changes:
+Mutated:  1 0 1 0 0 0
+
+Mutation rate is the probability that a gene will change. A rate of 0.05 means each gene has a 5% chance of mutation when the operator is applied.
+
+Very low mutation may reduce diversity. Very high mutation may disrupt useful combinations.
+
+6. PYTHON: TOURNAMENT SELECTION
+
+import random
+
+population = [
+    [1, 0, 1, 0],
+    [1, 1, 1, 0],
+    [0, 0, 1, 1],
+    [1, 1, 0, 1]
+]
+
+fitness_values = [2, 3, 2, 3]
+
+def tournament_selection(population, fitness_values, tournament_size=2):
+    selected_indices = random.sample(
+        range(len(population)), tournament_size
+    )
+
+    best_index = selected_indices[0]
+
+    for index in selected_indices:
+        if fitness_values[index] > fitness_values[best_index]:
+            best_index = index
+
+    return population[best_index]
+
+parent = tournament_selection(population, fitness_values)
+print("Selected parent:", parent)
+
+Explanation:
+- random.sample() chooses two different population indices.
+- best_index initially stores the first selected index.
+- The loop compares fitness values.
+- The chromosome with the highest fitness is returned.
+The selected parent can vary because the contestants are random.
+
+7. PYTHON: ONE-POINT CROSSOVER
+
+import random
+
+def one_point_crossover(parent1, parent2):
+    point = random.randint(1, len(parent1) - 1)
+
+    child1 = parent1[:point] + parent2[point:]
+    child2 = parent2[:point] + parent1[point:]
+
+    return child1, child2
+
+parent1 = [1, 1, 0, 0, 1, 0]
+parent2 = [0, 0, 1, 1, 0, 1]
+
+child1, child2 = one_point_crossover(parent1, parent2)
+
+print("Parent 1:", parent1)
+print("Parent 2:", parent2)
+print("Child 1:", child1)
+print("Child 2:", child2)
+
+Explanation:
+- randint chooses a valid crossover point.
+- Slicing takes the parts before and after the point.
+- The children receive opposite sections from the parents.
+Both parents should have the same chromosome length.
+
+8. PYTHON: BIT-FLIP MUTATION
+
+import random
+
+def bit_flip_mutation(chromosome, mutation_rate=0.05):
+    mutated_chromosome = chromosome.copy()
+
+    for i in range(len(mutated_chromosome)):
+        if random.random() < mutation_rate:
+            mutated_chromosome[i] = 1 - mutated_chromosome[i]
+
+    return mutated_chromosome
+
+chromosome = [1, 0, 1, 1, 0, 0]
+result = bit_flip_mutation(chromosome, mutation_rate=0.5)
+
+print("Original:", chromosome)
+print("Mutated:", result)
+
+Explanation:
+- copy() keeps the original chromosome unchanged.
+- The loop checks every gene.
+- random.random() returns a number between 0 and 1.
+- If the number is smaller than the mutation rate, the bit flips.
+- 1 - 0 = 1 and 1 - 1 = 0.
+
+A mutation rate of 0.5 is used only to make changes easier to observe. It is not a universal recommended setting.
+
+9. PUTTING CROSSOVER AND MUTATION TOGETHER
+
+import random
+
+parent1 = [1, 1, 0, 0, 1, 0]
+parent2 = [0, 0, 1, 1, 0, 1]
+
+def one_point_crossover(parent1, parent2):
+    point = random.randint(1, len(parent1) - 1)
+    child1 = parent1[:point] + parent2[point:]
+    child2 = parent2[:point] + parent1[point:]
+    return child1, child2
+
+def bit_flip_mutation(chromosome, mutation_rate=0.1):
+    result = chromosome.copy()
+    for i in range(len(result)):
+        if random.random() < mutation_rate:
+            result[i] = 1 - result[i]
+    return result
+
+child1, child2 = one_point_crossover(parent1, parent2)
+child1 = bit_flip_mutation(child1)
+child2 = bit_flip_mutation(child2)
+
+print("Parent 1:", parent1)
+print("Parent 2:", parent2)
+print("Offspring 1:", child1)
+print("Offspring 2:", child2)
+
+The output can change on each run because the crossover point and mutation decisions are random. The offspring can then be evaluated using the fitness function from Day 6.
+
+10. CROSSOVER VS MUTATION
+Crossover:
+- Combines two parents.
+- Exchanges chromosome sections.
+- Creates new combinations.
+
+Mutation:
+- Randomly changes genes.
+- Adds variation.
+- Can help maintain population diversity.
+
+11. COMMON BEGINNER MISTAKES
+1. Confusing objective value with fitness.
+2. Using unsuitable roulette-wheel selection weights.
+3. Choosing an invalid crossover point.
+4. Forgetting to copy a chromosome before mutation.
+5. Setting mutation too high.
+6. Expecting identical random output every time.
+
+12. QUICK REVISION
+- Selection chooses parents.
+- Roulette-wheel selection uses fitness-based probabilities.
+- Tournament selection chooses the best from a random group.
+- Crossover combines parent information.
+- One-point crossover exchanges sections after one point.
+- Two-point crossover exchanges the section between two points.
+- Mutation randomly changes genes.
+- Bit-flip mutation changes 0 to 1 or 1 to 0.
+- Mutation rate is the probability of changing a gene.
+
+Important formula:
+P_i = Fitness_i / Total Fitness
+
+13. PRACTICE QUESTIONS
+
+Theory:
+1. What is the purpose of selection?
+2. What is the difference between crossover and mutation?
+3. Explain tournament selection.
+4. What may happen if mutation rate is extremely high?
+5. Why should a GA maintain population diversity?
+
+Mathematics:
+1. Four chromosomes have fitness values 3, 5, 7 and 5. Calculate each roulette-wheel selection probability.
+2. Perform one-point crossover:
+   Parent 1: 101 | 100
+   Parent 2: 010 | 011
+   Write both children.
+3. Apply bit-flip mutation to 110101 if the fifth bit changes.
+
+Python:
+1. Write a function that flips one randomly selected bit.
+2. Write a one-point crossover function.
+3. Create four binary chromosomes and use tournament selection.
+
+14. SHORT QUIZ — MCQs
+
+Q1. Which operator chooses parents?
+A. Mutation  B. Selection  C. Crossover  D. Initialization
+
+Q2. Roulette-wheel selection is based on:
+A. Length  B. List position  C. Fitness  D. Name
+
+Q3. Tournament selection chooses:
+A. Best from a random group  B. First chromosome
+C. Chromosome without fitness  D. Every chromosome
+
+Q4. One-point crossover uses:
+A. No point  B. One point  C. Three points  D. Mutation only
+
+Q5. In bit-flip mutation, 0 becomes:
+A. 0  B. 2  C. 1  D. Deleted
+
+Q6. Main purpose of mutation:
+A. Remove population  B. Introduce variation
+C. Calculate mean  D. Sort chromosomes
+
+Q7. A mutation rate of 0.05 means:
+A. 5%  B. 50%  C. 0.5%  D. 95%
+
+Q8. Which operator combines information from two parents?
+A. Selection  B. Fitness evaluation  C. Crossover  D. Initialization
+
+Answers:
+1. B — Selection
+2. C — Fitness
+3. A — Best from a random group
+4. B — One point
+5. C — 1
+6. B — Introduce variation
+7. A — 5%
+8. C — Crossover
+
+15. HOMEWORK
+[ ] Explain roulette-wheel and tournament selection.
+[ ] Calculate probabilities for fitness values 4, 6 and 10.
+[ ] Perform one-point crossover on two binary chromosomes of length 8.
+[ ] Write and test a bit-flip mutation function.
+[ ] Run crossover and mutation examples at least three times.
+[ ] Record how the outputs change.
+
+16. KEY TERMS
+Parent: Chromosome selected to reproduce.
+Offspring: New chromosome created from parent(s).
+Selection: Choosing parent chromosomes.
+Crossover point: Position where chromosome sections are exchanged.
+Mutation: Random change in a gene.
+Mutation rate: Probability of mutation.
+Selection pressure: How strongly selection favours fitter chromosomes.
+
+COURSE PROGRESS
+[✓] Day 1 — Introduction to Optimization
+[✓] Day 2 — Mathematical Foundations of Optimization
+[✓] Day 3 — Numerical Optimization Basics
+[✓] Day 4 — Gradient Descent and Optimization Algorithms
+[✓] Day 5 — Introduction to Evolutionary Algorithms
+[✓] Day 6 — Chromosome Representation and Fitness Evaluation
+[✓] Day 7 — Selection, Crossover and Mutation
+[ ] Day 8 — Building a Complete Genetic Algorithm
+[ ] Day 9 — Genetic Algorithm Parameters and Performance
+[ ] Day 10 — Constraint Handling in Optimization
+[ ] Day 11 — Advanced Evolutionary Algorithm Concepts
+[ ] Day 12 — Multi-Objective Optimization
+[ ] Day 13 — Numerical Optimization Methods
+[ ] Day 14 — Practical Optimization Project
+[ ] Day 15 — Final Revision and Assessment
+
+Progress: 7/15 = 46.7%
+
+NEXT LESSON — DAY 8
+Building a Complete Genetic Algorithm.
+We will combine initialization, fitness evaluation, selection, crossover and mutation into one complete beginner-friendly Python program. We will also learn how a new generation is formed and how to track the best solution.
+
+Keep practising! Understanding each operator clearly will make it easier to build a complete Genetic Algorithm.
