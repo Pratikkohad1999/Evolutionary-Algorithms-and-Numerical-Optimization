@@ -1,0 +1,438 @@
+DAY 8: BUILDING A COMPLETE GENETIC ALGORITHM IN PYTHON
+Course: 15-Day Evolutionary Algorithms and Numerical Optimization
+Day: 8 of 15 | Progress: 53.3%
+Previous lesson: Selection, Crossover and Mutation
+
+LEARNING OBJECTIVES
+1. Explain the complete Genetic Algorithm workflow.
+2. Understand generations, elitism and population replacement.
+3. Set stopping conditions.
+4. Build a simple Genetic Algorithm in Python.
+5. Track the best solution over multiple generations.
+
+1. QUICK RECAP
+A Genetic Algorithm is an optimization method inspired by biological evolution.
+
+Population: A group of candidate solutions.
+Chromosome: One candidate solution.
+Gene: One part of a chromosome.
+Fitness: A score measuring solution quality.
+Parent: A chromosome selected to reproduce.
+Offspring: A new chromosome created from parent(s).
+Generation: One population during the search.
+
+Three main operators:
+- Selection: selects parents.
+- Crossover: combines parent chromosomes.
+- Mutation: introduces random changes.
+
+2. COMPLETE GENETIC ALGORITHM WORKFLOW
+1. Define the problem and fitness function.
+2. Create an initial population.
+3. Evaluate fitness of every chromosome.
+4. Preserve the best chromosome(s), if using elitism.
+5. Select parents.
+6. Apply crossover to create offspring.
+7. Apply mutation.
+8. Build the next generation.
+9. Repeat until a stopping condition is met.
+10. Return the best solution found.
+
+3. EXAMPLE OPTIMIZATION PROBLEM
+Goal: Find a binary chromosome containing as many 1s as possible.
+
+Fitness(x) = Number of 1s in the chromosome
+
+Examples:
+101101 has fitness 4.
+111111 has fitness 6.
+000000 has fitness 0.
+
+For a chromosome of length 6, maximum fitness is 6.
+The optimal chromosome is 111111.
+
+4. POPULATION INITIALIZATION
+
+import random
+
+population_size = 4
+chromosome_length = 6
+population = []
+
+for i in range(population_size):
+    chromosome = []
+    for j in range(chromosome_length):
+        gene = random.randint(0, 1)
+        chromosome.append(gene)
+    population.append(chromosome)
+
+print("Initial population:")
+for chromosome in population:
+    print(chromosome)
+
+Explanation:
+- population_size decides how many chromosomes to create.
+- chromosome_length decides how many genes each chromosome contains.
+- random.randint(0, 1) generates either 0 or 1.
+- Each chromosome is added to the population.
+Output changes between runs because the population is random.
+
+5. FITNESS EVALUATION
+
+def fitness(chromosome):
+    return sum(chromosome)
+
+chromosome = [1, 0, 1, 1, 0, 1]
+print("Fitness:", fitness(chromosome))
+
+Output:
+Fitness: 4
+
+The chromosome contains four 1s.
+
+Evaluate the full population:
+
+fitness_values = []
+
+for chromosome in population:
+    score = fitness(chromosome)
+    fitness_values.append(score)
+
+print(fitness_values)
+
+Each fitness value corresponds to the chromosome at the same population index.
+
+6. SELECTION: TOURNAMENT SELECTION
+
+def tournament_selection(population, fitness_values, tournament_size=2):
+    selected_indices = random.sample(
+        range(len(population)), tournament_size
+    )
+
+    best_index = selected_indices[0]
+
+    for index in selected_indices:
+        if fitness_values[index] > fitness_values[best_index]:
+            best_index = index
+
+    return population[best_index].copy()
+
+Explanation:
+1. random.sample() chooses two different population indices.
+2. best_index initially stores the first selected index.
+3. The loop compares fitness values.
+4. The chromosome with highest fitness is returned.
+5. copy() returns a separate chromosome list.
+
+7. CROSSOVER: ONE-POINT CROSSOVER
+
+def one_point_crossover(parent1, parent2):
+    point = random.randint(1, len(parent1) - 1)
+    child1 = parent1[:point] + parent2[point:]
+    child2 = parent2[:point] + parent1[point:]
+    return child1, child2
+
+Worked example:
+Parent 1: 110 | 010
+Parent 2: 001 | 111
+Child 1: 110111
+Child 2: 001010
+
+The sections after the crossover point are exchanged. Parents should have equal lengths.
+
+8. MUTATION: BIT-FLIP MUTATION
+For binary chromosomes:
+0 becomes 1.
+1 becomes 0.
+
+def bit_flip_mutation(chromosome, mutation_rate=0.1):
+    mutated = chromosome.copy()
+
+    for i in range(len(mutated)):
+        if random.random() < mutation_rate:
+            mutated[i] = 1 - mutated[i]
+
+    return mutated
+
+A mutation rate of 0.1 means each gene has a 10% chance of being flipped.
+1 - 0 = 1 and 1 - 1 = 0.
+
+9. ELITISM
+Elitism means copying one or more best chromosomes directly into the next generation.
+
+Why use it?
+- Protects the best solution in the current population.
+- Reduces the chance of losing a strong chromosome through crossover or mutation.
+- Allows the remaining population to explore.
+
+Example: If fitness values are 2, 4, 3 and 5, the chromosome with fitness 5 is best. With one elite, copy it unchanged into the next generation.
+
+Caution: Too much elitism can reduce diversity and cause premature convergence.
+
+10. POPULATION REPLACEMENT
+1. Copy elite chromosome(s), if enabled.
+2. Generate offspring using selection, crossover and mutation.
+3. Add offspring until the new population reaches the required size.
+4. Replace the old population with the new population.
+
+If population size is 10, the next generation should also contain 10 chromosomes.
+
+11. STOPPING CONDITIONS
+Common stopping conditions:
+1. Maximum generations: stop after a fixed number of generations.
+2. Target fitness: stop when a desired score is reached.
+3. No improvement: stop if best fitness does not improve for a specified number of generations.
+4. Time limit: stop after a set amount of computation time.
+
+Today's example uses a maximum generation limit and a target fitness.
+
+12. COMPLETE GENETIC ALGORITHM IN PYTHON
+
+import random
+
+POPULATION_SIZE = 10
+CHROMOSOME_LENGTH = 8
+GENERATIONS = 50
+MUTATION_RATE = 0.05
+TOURNAMENT_SIZE = 3
+TARGET_FITNESS = CHROMOSOME_LENGTH
+
+def fitness(chromosome):
+    return sum(chromosome)
+
+def create_chromosome():
+    chromosome = []
+    for i in range(CHROMOSOME_LENGTH):
+        chromosome.append(random.randint(0, 1))
+    return chromosome
+
+def create_population():
+    population = []
+    for i in range(POPULATION_SIZE):
+        population.append(create_chromosome())
+    return population
+
+def tournament_selection(population, fitness_values):
+    selected_indices = random.sample(
+        range(len(population)), TOURNAMENT_SIZE
+    )
+    best_index = selected_indices[0]
+
+    for index in selected_indices:
+        if fitness_values[index] > fitness_values[best_index]:
+            best_index = index
+
+    return population[best_index].copy()
+
+def crossover(parent1, parent2):
+    point = random.randint(1, CHROMOSOME_LENGTH - 1)
+    child1 = parent1[:point] + parent2[point:]
+    child2 = parent2[:point] + parent1[point:]
+    return child1, child2
+
+def mutate(chromosome):
+    child = chromosome.copy()
+
+    for i in range(len(child)):
+        if random.random() < MUTATION_RATE:
+            child[i] = 1 - child[i]
+
+    return child
+
+population = create_population()
+best_solution = None
+best_score = -1
+
+for generation in range(GENERATIONS):
+
+    fitness_values = []
+    for chromosome in population:
+        fitness_values.append(fitness(chromosome))
+
+    generation_best_index = fitness_values.index(max(fitness_values))
+    generation_best = population[generation_best_index].copy()
+    generation_best_score = fitness_values[generation_best_index]
+
+    if generation_best_score > best_score:
+        best_score = generation_best_score
+        best_solution = generation_best.copy()
+
+    print(
+        "Generation:", generation + 1,
+        "| Best fitness:", best_score,
+        "| Best chromosome:", best_solution
+    )
+
+    if best_score == TARGET_FITNESS:
+        print("Target fitness reached!")
+        break
+
+    # Elitism: preserve the best chromosome
+    new_population = [generation_best.copy()]
+
+    while len(new_population) < POPULATION_SIZE:
+        parent1 = tournament_selection(population, fitness_values)
+        parent2 = tournament_selection(population, fitness_values)
+
+        child1, child2 = crossover(parent1, parent2)
+
+        child1 = mutate(child1)
+        child2 = mutate(child2)
+
+        new_population.append(child1)
+
+        if len(new_population) < POPULATION_SIZE:
+            new_population.append(child2)
+
+    population = new_population
+
+print("\nFinal best solution:", best_solution)
+print("Final best fitness:", best_score)
+
+Expected result varies because the algorithm is random. A successful run may find:
+Final best solution: [1, 1, 1, 1, 1, 1, 1, 1]
+Final best fitness: 8
+
+Maximum fitness is 8 because the chromosome has 8 genes, each at most 1. The target may be reached before 50 generations.
+
+13. CURRENT BEST VS BEST SO FAR
+Current generation best: The best chromosome in the population at this generation.
+Best so far: The best chromosome discovered in any generation up to this point.
+
+best_solution and best_score preserve the best result found during the run. Elitism carries the current generation's best chromosome into the next generation.
+
+14. COMMON BEGINNER MISTAKES
+1. Forgetting to evaluate the new population in the next iteration.
+2. Accidentally changing a parent while mutating a child.
+3. Creating too many or too few chromosomes in the next generation.
+4. Forgetting to preserve the elite chromosome.
+5. Using a tournament size larger than the population size.
+6. Forgetting a stopping condition.
+7. Assuming every random run produces the same result.
+8. Confusing current generation best with best-so-far.
+
+15. QUICK REVISION
+- Initialization creates the first population.
+- Fitness evaluation measures solution quality.
+- Selection chooses parents.
+- Crossover combines parent information.
+- Mutation introduces random variation.
+- Elitism protects the best chromosome(s).
+- Replacement creates the next generation.
+- A stopping condition decides when the algorithm ends.
+- Best-so-far records the best candidate found during the run.
+
+Complete GA cycle:
+Initialize -> Evaluate -> Select -> Crossover -> Mutate -> Replace -> Repeat
+
+16. PRACTICE QUESTIONS
+
+Theory:
+1. What are the main steps in a Genetic Algorithm?
+2. Why is fitness evaluation required?
+3. What is elitism?
+4. What is population replacement?
+5. Give three stopping conditions.
+6. Difference between current generation best and best-so-far?
+
+Mathematics:
+1. Binary chromosome 10110110: calculate fitness by counting 1s.
+2. Fitness values are 2, 5, 3 and 6. Which is highest?
+3. Population size is 12. If 2 elite chromosomes are copied, how many offspring are needed?
+4. A chromosome has 10 genes. What is its maximum sum-of-ones fitness?
+
+Python:
+1. Create a random binary chromosome of length 8.
+2. Write a fitness function that counts 1s.
+3. Write a tournament selection function.
+4. Add one-point crossover and bit-flip mutation.
+5. Build a next generation with one elite chromosome.
+6. Run for 20 generations and print the best fitness in each generation.
+
+17. SHORT QUIZ — MCQs
+
+Q1. First main step in a basic Genetic Algorithm?
+A. Mutation  B. Population initialization  C. Crossover  D. Replacement
+
+Q2. Fitness evaluation measures:
+A. Chromosome colour  B. Solution quality  C. Number of files  D. Program name
+
+Q3. Purpose of elitism?
+A. Remove best chromosome  B. Preserve best chromosome(s)
+C. Increase chromosome length  D. Stop mutation permanently
+
+Q4. Population replacement:
+A. Forms next generation  B. Deletes fitness function
+C. Changes Python versions  D. Calculates a derivative
+
+Q5. Valid stopping condition?
+A. Maximum generations  B. Variable name
+C. Chromosome colour  D. Number of comments
+
+Q6. Purpose of chromosome.copy()?
+A. Sort chromosome  B. Create a separate copy
+C. Delete chromosome  D. Calculate fitness
+
+Q7. Maximum sum-of-ones fitness for 8 binary genes?
+A. 4  B. 7  C. 8  D. 16
+
+Q8. Best-so-far solution means:
+A. First chromosome  B. Best candidate found across the run so far
+C. Last chromosome  D. Random number
+
+Answers:
+1. B — Population initialization
+2. B — Solution quality
+3. B — Preserve best chromosome(s)
+4. A — Forms next generation
+5. A — Maximum generations
+6. B — Create a separate copy
+7. C — 8
+8. B — Best candidate found across the run so far
+
+18. HOMEWORK
+[ ] Type and run the complete GA program.
+[ ] Change chromosome length from 8 to 10.
+[ ] Change population size from 10 to 20.
+[ ] Try mutation rates 0.01 and 0.10.
+[ ] Observe how best fitness changes.
+[ ] Remove elitism and compare several runs.
+[ ] Write 4–5 lines explaining why elitism can be useful.
+[ ] Explain the complete GA cycle in your own words.
+
+For a fair comparison, run each configuration several times. Random algorithms can behave differently from run to run.
+
+19. KEY TERMS
+Genetic Algorithm: Population-based optimization method inspired by evolution.
+Generation: One population during the search.
+Fitness evaluation: Measuring chromosome quality.
+Elitism: Preserving the best chromosome(s).
+Replacement: Forming the next population.
+Stopping condition: Rule that ends the algorithm.
+Best-so-far: Best solution discovered up to the current point.
+Convergence: Population or fitness values become increasingly similar or stop improving.
+
+COURSE PROGRESS
+[✓] Day 1 — Introduction to Optimization
+[✓] Day 2 — Mathematical Foundations of Optimization
+[✓] Day 3 — Numerical Optimization Basics
+[✓] Day 4 — Gradient Descent and Optimization Algorithms
+[✓] Day 5 — Introduction to Evolutionary Algorithms
+[✓] Day 6 — Chromosome Representation and Fitness Evaluation
+[✓] Day 7 — Selection, Crossover and Mutation
+[✓] Day 8 — Building a Complete Genetic Algorithm
+[ ] Day 9 — Genetic Algorithm Parameters and Performance
+[ ] Day 10 — Constraint Handling in Optimization
+[ ] Day 11 — Advanced Evolutionary Algorithm Concepts
+[ ] Day 12 — Multi-Objective Optimization
+[ ] Day 13 — Numerical Optimization Methods
+[ ] Day 14 — Practical Optimization Project
+[ ] Day 15 — Final Revision and Assessment
+
+Progress: 8/15 days = 53.3%
+
+NEXT LESSON — DAY 9
+Genetic Algorithm Parameters and Performance.
+We will study population size, mutation rate, crossover rate, selection pressure, convergence and how parameter choices affect GA performance.
+
+Keep practising! Day 8 combines the individual GA operators into one complete optimization process.
